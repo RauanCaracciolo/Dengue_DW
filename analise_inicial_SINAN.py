@@ -136,10 +136,93 @@ def analisar_duplicatas(dados):
     print(f"Total de registros: {total:,}")
     print(f"Duplicados sinalizados: {quantidade:,}")
     print(f"Percentual: {percentual:.4f}%")
+
+def analisar_valores_ausentes(dados):
+    print("\n" + "=" * 65)
+    print("VALORES NULOS E VAZIOS NOS CAMPOS IMPORTANTES")
+    print("=" * 65)
+
+    campos = [c for c in CAMPOS_PARA_EXCLUIR if c in dados.columns]
+
+    condicoes = {
+        campo: (
+            F.col(campo).isNull()
+            | (F.trim(F.col(campo).cast("string")) == "")
+        )
+        for campo in campos
+    }
+
+    condicao_linha = reduce(or_, condicoes.values())
+
+    expressoes = [F.count("*").alias("total_linhas")]
+
+    for campo, condicao in condicoes.items():
+        expressoes.append(
+            F.sum(F.when(condicao, 1).otherwise(0)).alias(f"ausentes_{campo}")
+        )
+
+    expressoes.append(
+        F.sum(F.when(condicao_linha, 1).otherwise(0)).alias("linhas_para_excluir")
+    )
+
+    resultado = dados.agg(*expressoes).first()
+    total = resultado["total_linhas"]
+    excluir = resultado["linhas_para_excluir"] or 0
+
+    print(f"Total de registros: {total:,}")
+    print(f"\n{'CAMPO':<20}{'AUSENTES':>18}{'PERCENTUAL':>18}")
+    print("-" * 56)
+
+    for campo in campos:
+        quantidade = resultado[f"ausentes_{campo}"] or 0
+        percentual = quantidade / total * 100 if total else 0
+        print(f"{campo:<20}{quantidade:>18,}{percentual:>17.4f}%")
+
+    percentual_exclusao = excluir / total * 100 if total else 0
+
+    print("\nImpacto da exclusão pelos campos definidos:")
+    print(f"Linhas que seriam excluídas: {excluir:,}")
+    print(f"Linhas restantes: {total - excluir:,}")
+    print(f"Percentual de exclusão: {percentual_exclusao:.4f}%")
+
+
+def analisar_raca_escolaridade(dados):
+    print("\n" + "=" * 65)
+    print("DISTRIBUIÇÃO DOS CÓDIGOS DE RAÇA, ESCOLARIDADE E SEXO")
+    print("=" * 65)
+
+    for campo in ["CS_RACA", "CS_ESCOL_N", "CS_SEXO"]:
+        if campo not in dados.columns:
+            continue
+
+        auxiliar = dados.withColumn(
+            "valor_analisado",
+            F.when(F.col(campo).isNull(), "<NULL>")
+            .when(F.trim(F.col(campo)) == "", "<VAZIO>")
+            .otherwise(F.trim(F.col(campo)))
+        )
+
+        janela = Window.partitionBy("NU_ANO")
+
+        distribuicao = (
+            auxiliar.groupBy("NU_ANO", "valor_analisado")
+            .count()
+            .withColumn("total_ano", F.sum("count").over(janela))
+            .withColumn(
+                "percentual",
+                F.round(F.col("count") / F.col("total_ano") * 100, 2)
+            )
+            .orderBy("NU_ANO", "valor_analisado")
+        )
+
+        print(f"\nDistribuição de {campo} por ano:")
+        distribuicao.show(200, truncate=False)
 #Teste
 if __name__ == "__main__":
     spark = iniciar_spark()
     dados = carregar_dados(spark)
     #mostrar_resumo(dados)
     #analisar_classificacoes(dados)
-    analisar_duplicatas(dados)
+    #analisar_duplicatas(dados)
+    analisar_valores_ausentes(dados)
+    analisar_raca_escolaridade(dados)
