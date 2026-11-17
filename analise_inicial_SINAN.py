@@ -10,7 +10,7 @@ from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
-
+from sqlalchemy import false
 
 #Necessário rodar anteriormente a ingestão, usamos arquivos locais.
 PASTA_DADOS = Path("dados_dengue") / "sinan"
@@ -114,9 +114,32 @@ def analisar_classificacoes(dados):
     )
     print(f"Total seguindo a regra definida: {confirmados.count():,}")
 
+def analisar_duplicatas(dados):
+    print("\n" + "=" * 65)
+    print("REGISTROS MARCADOS COMO DUPLICADOS")
+    print("=" * 65)
+
+    duplicados = dados.filter(
+        F.trim(F.col("NDUPLIC_N")) == "2"
+    )
+
+    (
+        duplicados.groupBy("NU_ANO")
+        .count()
+        .orderBy("NU_ANO")
+        .show(30, truncate = False)
+    )
+    total =  dados.count()
+    quantidade = duplicados.count()
+    percentual = quantidade / total * 100 if total else 0
+
+    print(f"Total de registros: {total:,}")
+    print(f"Duplicados sinalizados: {quantidade:,}")
+    print(f"Percentual: {percentual:.4f}%")
 #Teste
 if __name__ == "__main__":
     spark = iniciar_spark()
     dados = carregar_dados(spark)
-    mostrar_resumo(dados)
-    analisar_classificacoes(dados)
+    #mostrar_resumo(dados)
+    #analisar_classificacoes(dados)
+    analisar_duplicatas(dados)
