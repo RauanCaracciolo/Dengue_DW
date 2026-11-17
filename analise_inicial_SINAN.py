@@ -90,8 +90,33 @@ def mostrar_resumo(dados):
         .show(30, truncate=False)
     )
 
+def analisar_classificacoes(dados):
+    print("\n" + "=" * 65)
+    print("CLASSIFICAÇÃO FINAL POR ANO")
+    print("=" * 65)
+
+    (
+        dados.groupBy("NU_ANO", "CLASSI_FIN")
+        .count()
+        .orderBy("NU_ANO", "CLASSI_FIN")
+        .show(200, truncate=False)
+    )
+
+    confirmados = dados.filter(
+        F.trim(F.col("CLASSI_FIN")).isin(CLASSIFICACOES_CONFIRMADAS)
+    )
+    print("\nCasos classificados como confirmados pela regra do projeto:")
+    (
+        confirmados.groupBy("NU_ANO")
+        .count()
+        .orderBy("NU_ANO")
+        .show(30, truncate = False)
+    )
+    print(f"Total seguindo a regra definida: {confirmados.count():,}")
+
 #Teste
 if __name__ == "__main__":
     spark = iniciar_spark()
     dados = carregar_dados(spark)
     mostrar_resumo(dados)
+    analisar_classificacoes(dados)
