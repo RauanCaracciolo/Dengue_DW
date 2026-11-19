@@ -222,7 +222,7 @@ def analisar_codigos_municipais(sinan, infodengue, ibge):
             )
             .distinct()
         )
-        exatos = codigos_sinan.select(F.col("original"), 7, "0").alias("codigo")
+        exatos = codigos_sinan.select(F.col("original").alias("codigo"))
         sem_exato = exatos.join(
             codigos_ibge, on = "codigo", how="left_anti"
         )
