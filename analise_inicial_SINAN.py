@@ -217,6 +217,7 @@ def analisar_raca_escolaridade(dados):
 
         print(f"\nDistribuição de {campo} por ano:")
         distribuicao.show(200, truncate=False)
+
 #Teste
 if __name__ == "__main__":
     spark = iniciar_spark()
