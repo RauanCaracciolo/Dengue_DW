@@ -15,7 +15,7 @@ NUCLEOS_SPARK = 6
 def criar_spark():
     spark = (
         SparkSession.builder
-        .appName("IngestaoInfoDengue")
+        .appName("CriacaoDimTempo")
         .master(f"local[{NUCLEOS_SPARK}]")
         .config("spark.driver.memory", MEMORIA_SPARK)
         .config("spark.default.parallelism", "2")
