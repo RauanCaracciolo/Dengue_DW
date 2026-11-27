@@ -11,6 +11,14 @@ NUCLEOS_SPARK = 6
 
 
 def criar_spark():
+    """
+    Inicializa a sessão Spark com as configurações de execução
+    definidas para o processamento local do projeto.
+
+    Returns:
+        SparkSession: Sessão Spark configurada para executar as
+        operações de processamento distribuído.
+    """
     spark = (
         SparkSession.builder
         .appName("CriacaoDimPerfilDemografico")
@@ -27,6 +35,16 @@ def criar_spark():
     return spark
 
 def carregar_sinan(spark):
+    """
+    Carrega os arquivos Parquet do SINAN referentes aos anos
+    disponíveis no diretório de ingestão.
+    Args:
+        spark(SparkSession): Sessão Spark utilizada na leitura.
+
+    Returns:
+        DataFrame: Registros epidemiológicos provenientes do Sinan,
+        com os esquemas dos arquivos consolidados.
+    """
     return (
         spark.read
         .option("mergedSchema", "true")
@@ -34,7 +52,16 @@ def carregar_sinan(spark):
     )
 
 def identificar_perfis(sinan):
+    """
+    Usando os dados do Sinan, identifica todas as combinações
+    distintas de perfis demograficos
 
+    Args:
+        sinan (DataFrame): DataFrame contendo os dados ingeridos do Sinan.
+
+    Returns:
+        perfis(DataFrame): DataFrame contendo todos os perfis distindos encontrados.
+    """
     perfis = (
         sinan
         .select(
@@ -47,7 +74,17 @@ def identificar_perfis(sinan):
     return perfis
 
 def construir_dim_perfil_demografico(perfis):
+    """
+    Constroi a dimensão de Perfil_Demografico utilizando
+    os diferentes perfis demograficos.
 
+    Args:
+        perfis (DataFrame): DataFrame contendo os diferentes perfis
+        identificados.
+
+    Returns:
+        dim_perfil (DataFrame): DataFrame que representa a dimensão Perfil_Demografico.
+    """
     perfis = (
         perfis
         .withColumn(
@@ -117,7 +154,12 @@ def construir_dim_perfil_demografico(perfis):
     return dim_perfil
 
 def salvar_dim_perfil_demografico(dim_perfil):
+    """
+    Recebe o DataFrame da dimensão e guarda localmente.
 
+    Args:
+        dim_perfil (DataFrame): Dimensão que vai ser guardada localmente.
+    """
     (
         dim_perfil
         .write
@@ -127,6 +169,17 @@ def salvar_dim_perfil_demografico(dim_perfil):
     print("Dim_Perfil_Demografico salvo com sucesso.")
 
 def validar_dim_perfil_demografico(dim_perfil):
+    """
+    Receba a dimensão e valida os dados contidos nela usando vários parâmetros:
+    1. Número total de entradas.
+    2. Número total de nulos.
+    3. Número total de duplicadas.
+    4. Quantidades de nulos em cada atributo.
+
+    Args:
+        dim_perfil (DataFrame): DataFrame contendo a dimensão Perfil_Demografico.
+    """
+
     total = dim_perfil.count()
 
     ids_nulos = dim_perfil.filter(
