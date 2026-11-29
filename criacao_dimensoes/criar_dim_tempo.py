@@ -13,6 +13,14 @@ NUCLEOS_SPARK = 6
 
 
 def criar_spark():
+    """
+    Inicializa a sessão Spark com as configurações de execução
+    definidas para o processamento local do projeto.
+
+    Returns:
+        SparkSession: Sessão Spark configurada para executar as
+        operações de processamento distribuído.
+    """
     spark = (
         SparkSession.builder
         .appName("CriacaoDimTempo")

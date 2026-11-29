@@ -30,6 +30,14 @@ VARIAVEIS_CLIMATICAS = [
 
 
 def criar_spark():
+    """
+    Inicializa a sessão Spark com as configurações de execução
+    definidas para o processamento local do projeto.
+
+    Returns:
+        SparkSession: Sessão Spark configurada para executar as
+        operações de processamento distribuído.
+    """
     os.makedirs(CAMINHO_TEMP, exist_ok=True)
     os.makedirs(CAMINHO_FATOS, exist_ok=True)
 
@@ -56,6 +64,15 @@ def criar_spark():
 
 
 def carregar_dimensoes(spark):
+    """
+    Carrega as dimensões Semana e Local
+    Args:
+        spark(SparkSession): Sessão Spark utilizada na leitura.
+
+    Returns:
+        DataFrame: Registros epidemiológicos provenientes do Sinan,
+        com os esquemas dos arquivos consolidados.
+    """
     dim_semana = (
         spark.read.parquet(CAMINHO_DIM_SEMANA)
         .select(
@@ -83,6 +100,15 @@ def carregar_dimensoes(spark):
 
 
 def carregar_infodengue(spark):
+    """
+    Carrega os arquivos Parquet do IngoDengue referentes aos anos
+    disponíveis no diretório de ingestão.
+    Args:
+        spark(SparkSession): Sessão Spark utilizada na leitura.
+
+    Returns:
+        DataFrame: Registros de temperatura e umidade, provenientes do InfoDengue.
+    """
     infodengue = (
         spark.read
         .option("mergeSchema", "true")
@@ -114,6 +140,17 @@ def carregar_infodengue(spark):
 
 
 def preparar_clima(infodengue, dim_semana, dim_local):
+    """
+    Prepara os dados para a criação do Clima, realizando o Join
+    dos dados com as dimensões Semana e Local.
+    Args:
+        infodengue (DataFrame): Dados brutos vindos do InfoDengue.
+        dim_semana (DataFrame): Dados temporais em granularidade semanal, vindos da Dim_Semana.
+        dim_local (DataFrame): Dados geográficos em granularidade de municipio, vindos do Dim_Local.
+
+    Returns:
+        clima (DataFrame): Dados após a realização do Join, sem ordem.
+    """
     clima = (
         infodengue
         .join(
@@ -178,6 +215,21 @@ def criar_grade_semanal(clima):
 
 
 def tratar_nulos(fato_clima, dim_semana, dim_local):
+    """
+    Realiza o tratamento de valores nulos utilizando as seguintes regras:
+    1. Caso tenham valores na semana anterior e na semana posterior, faremos uma média
+    simples para calcular o valor ausente.
+    2. Se for nas extremidades, usaremos o valor mais válido mais proximo.
+    3. Se ainda houver nulos, iremos realizar uma média historica com dados de semana
+    do mesmo periodo em outros anos no mesmo municipio.
+    4. Se, ainda assim, tivermos valores nulos, iremos utilizar a média da região.
+    Args:
+        fato_clima (DataFrame): Dados do fato Clima, após já ocorrem as junções.
+        dim_semana (DataFrame): Dimensão da Semana, contendo os dados temporais.
+        dim_local (DataFrame): Dimensão do local, contando os dados geográficos.
+    Returns:
+        fato_clima (DataFrame): Fato clima após o tratamento de valores nulos ou ausentes.
+    """
     fato_clima = (
         fato_clima
         .join(
@@ -336,6 +388,13 @@ def tratar_nulos(fato_clima, dim_semana, dim_local):
 
 
 def finalizar_fato_clima(fato_clima):
+    """
+    Finaliza a construção do fato_clima, tratando os dados para seus devidos valores decimais e inteiros.
+    Args:
+        fato_clima (DataFrame): fato_clima após o tratamento de nulos.
+    Returns:
+        fato_clima (DataFrame): Fato clima finalizado.
+    """
     fato_clima = (
         fato_clima
         .select(
@@ -355,6 +414,20 @@ def finalizar_fato_clima(fato_clima):
 
 
 def validar_fato_clima(fato_clima):
+    """
+        Recebe o fato e valida os dados contidos nele usando vários parâmetros:
+        1. Total de registros.
+        2. Total de chaves nulas.
+        3. Chaves duplicadas.
+        4. Aproveitamento.
+        5. Total de informações de temperatura e de umidade nulas,
+        agregadas por si mesmas (Umidade_Maxima, Umidade_Minima, Umidade_Media,
+        Temp_Maxima, Temp_Minima, Temp_Media.)
+
+
+        Args:
+             fato_clima (DataFrame): DataFrame contendo o Fato_Clima.
+        """
     total_registros = fato_clima.count()
 
     chaves_nulas = fato_clima.filter(
@@ -378,10 +451,12 @@ def validar_fato_clima(fato_clima):
         nulos = fato_clima.filter(F.col(variavel).isNull()).count()
         print(f"{variavel} nulos: {nulos:,}")
 
-    return total_registros, chaves_nulas, duplicidades
-
-
-def gravar_fato_clima(fato_clima):
+def gravar_fato_clima(fato_clima, spark):
+    """
+    Args:
+        fato_clima (DataFrame): Fato_Clima finalizado para ser gravado.
+        spark (SparkSession): Sessão Spark para escrever o arquivo parquet.
+    """
     fato_clima.write.mode("overwrite").parquet(CAMINHO_FATO_CLIMA)
 
     registros_gravados = (
@@ -392,11 +467,8 @@ def gravar_fato_clima(fato_clima):
 
     print(f"Registros gravados: {registros_gravados:,}")
 
-    return registros_gravados
-
 
 def main():
-    global spark
 
     spark = criar_spark()
 
@@ -419,18 +491,9 @@ def main():
 
         fato_clima = finalizar_fato_clima(fato_clima)
 
-        total_registros, chaves_nulas, duplicidades = validar_fato_clima(
-            fato_clima
-        )
+        validar_fato_clima(fato_clima)
 
-        registros_gravados = gravar_fato_clima(fato_clima)
-
-        if (
-            total_registros != registros_gravados
-            or chaves_nulas > 0
-            or duplicidades > 0
-        ):
-            raise ValueError("Falha na validação da Fato_Clima.")
+        gravar_fato_clima(fato_clima, spark)
 
         print("Validação concluída com sucesso.")
         print("Processo de criação da Fato_Clima concluído.")

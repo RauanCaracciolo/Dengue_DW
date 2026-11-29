@@ -8,6 +8,14 @@ NUCLEOS_SPARK = 6
 
 
 def criar_spark():
+    """
+       Inicializa a sessão Spark com as configurações de execução
+       definidas para o processamento local do projeto.
+
+       Returns:
+           SparkSession: Sessão Spark configurada para executar as
+           operações de processamento distribuído.
+       """
     spark = (
         SparkSession.builder
         .appName("CriacaoDimFaixaEtaria")
@@ -25,7 +33,23 @@ def criar_spark():
 
 
 def construir_dim_faixa_etaria(spark):
+    """
+        Gera internamente a dimensão Faixa_Etaria utilizando as faixas definidas:
+        1. 0-9.
+        2. 10-19.
+        3. 20-29.
+        4. 30-39.
+        5. 40-49.
+        6. 50-59.
+        7. 60-69.
+        8. 70-79.
+        9. 80+.
+        Args:
+            spark (SparkSession): Sessão Spark para a escrita dos dados.
 
+        Returns:
+            DataFrame que contém a dimensão Faixa_Etaria
+        """
     esquema = StructType([
         StructField("Faixa_Etaria_ID", IntegerType(), False),
         StructField("Faixa_Etaria", StringType(), False),
@@ -50,7 +74,12 @@ def construir_dim_faixa_etaria(spark):
 
 
 def salvar_dim_faixa_etaria(dim_faixa):
+    """
+    Recebe o DataFrame da dimensão e guarda localmente.
 
+    Args:
+          dim_faixa (DataFrame): Dimensão que vai ser guardada localmente.
+    """
     (
         dim_faixa
         .write
@@ -62,7 +91,17 @@ def salvar_dim_faixa_etaria(dim_faixa):
 
 
 def validar_dim_faixa_etaria(dim_faixa):
+    """
+    Receba a dimensão e valida os dados contidos nela usando vários parâmetros:
+    1. Número total de entradas.
+    2. Número total de nulos.
+    3. Número total de duplicadas.
+    4. Quantidades de nulos em cada atributo.
+    5. Limites inválidos
 
+    Args:
+        dim_faixa (DataFrame): DataFrame contendo a dimensão Faixa_Etaria.
+    """
     resultado = dim_faixa.agg(
         F.count("*").alias("Total"),
         F.countDistinct("Faixa_Etaria_ID").alias("IDs_Distintos"),

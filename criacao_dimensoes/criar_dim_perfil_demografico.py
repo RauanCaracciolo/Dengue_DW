@@ -54,13 +54,13 @@ def carregar_sinan(spark):
 def identificar_perfis(sinan):
     """
     Usando os dados do Sinan, identifica todas as combinações
-    distintas de perfis demograficos
+    distintas de sexo, raça/cor e escolaridade.
 
     Args:
         sinan (DataFrame): DataFrame contendo os dados ingeridos do Sinan.
 
     Returns:
-        perfis(DataFrame): DataFrame contendo todos os perfis distindos encontrados.
+        perfis(DataFrame): DataFrame contendo todos os perfis(combinação de sexo, raça/cor e escolaridade) distindos encontrados.
     """
     perfis = (
         sinan

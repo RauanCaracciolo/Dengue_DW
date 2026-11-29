@@ -12,6 +12,14 @@ NUCLEOS_SPARK = 6
 
 
 def criar_spark():
+    """
+    Inicializa a sessão Spark com as configurações de execução
+    definidas para o processamento local do projeto.
+
+    Returns:
+        SparkSession: Sessão Spark configurada para executar as
+        operações de processamento distribuído.
+    """
     spark = (
         SparkSession.builder
         .appName("CriacaoDimLocal")
@@ -29,19 +37,47 @@ def criar_spark():
 
 
 def carregar_sinan(spark):
+    """
+    Carrega os arquivos Parquet do SINAN referentes aos anos
+    disponíveis no diretório de ingestão.
+    Args:
+        spark(SparkSession): Sessão Spark utilizada na leitura.
+
+    Returns:
+        DataFrame: Registros epidemiológicos provenientes do Sinan,
+        com os esquemas dos arquivos consolidados.
+    """
     print("Carregando dados do SINAN")
 
     return spark.read.parquet(CAMINHO_SINAN)
 
 
 def carregar_ibge(spark):
+    """
+        Carrega os arquivos Parquet do IBGE referentes aos anos
+        disponíveis no diretório de ingestão.
+        Args:
+            spark(SparkSession): Sessão Spark utilizada na leitura.
+
+        Returns:
+            DataFrame: Registros geográficos provenientes do IBGE.
+        """
     print("Carregando dados do IBGE")
 
     return spark.read.parquet(CAMINHO_IBGE)
 
 
 def identificar_municipios(sinan):
+    """
+    Usando os dados do Sinan, identifica todos os municipios presentes no conjunt e conta o número total deles.
 
+    Args:
+        sinan (DataFrame): DataFrame contendo os dados ingeridos do Sinan.
+
+    Returns:
+        municipios (DataFrame): Dataframe contendo todos os municipios distintos encontrados no SINAN>
+        .
+    """
     municipios = (
         sinan
         .select(
@@ -71,7 +107,18 @@ def identificar_municipios(sinan):
 
 
 def construir_dim_local(municipios, ibge):
+    """
+    Constroi a dimensão de Perfil_Demografico utilizando
+    os diferentes perfis demograficos.
 
+    Args:
+        municipios (Data_Frame): Municipios extraidos do SINAN.
+
+        ibge (Data_Frame): Dataframe contendo os dados extraidos do IBGE
+
+    Returns:
+        dim_local (DataFrame): DataFrame que representa a dimensão Local.
+    """
     # Prepara os códigos municipais do IBGE.
     municipios_ibge = (
         ibge
@@ -213,7 +260,12 @@ def construir_dim_local(municipios, ibge):
 
 
 def salvar_dim_local(dim_local):
+    """
+    Recebe o DataFrame da dimensão e guarda localmente.
 
+    Args:
+        dim_local(DataFrame): Dimensão que vai ser guardada localmente.
+    """
     print("Gravando Dim_Local")
 
     (
@@ -226,10 +278,16 @@ def salvar_dim_local(dim_local):
     print("Dim_Local salva com sucesso.")
 
 
-def validar_dim_local(spark):
+def validar_dim_local(dim_local):
+    """
+    Receba a dimensão e valida os dados contidos nela usando vários parâmetros:
+    1. Número total de entradas.
+    2. Número total de nulos.
+    3. Número total de duplicadas.
 
-    dim_local = spark.read.parquet(CAMINHO_SAIDA)
-
+    Args:
+         dim_local(DataFrame): DataFrame contendo a dimensão Perfil_Demografico.
+    """
     quantidade = dim_local.count()
 
     sem_codigo = dim_local.filter(
@@ -289,7 +347,7 @@ def main():
 
         salvar_dim_local(dim_local)
 
-        validar_dim_local(spark)
+        validar_dim_local(dim_local)
 
         print("\nProcesso de criação da Dim_Local concluído.")
 

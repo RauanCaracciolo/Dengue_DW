@@ -9,6 +9,14 @@ MEMORIA_SPARK = "10g"
 NUCLEOS_SPARK = 6
 
 def criar_spark():
+    """
+    Inicializa a sessão Spark com as configurações de execução
+    definidas para o processamento local do projeto.
+
+    Returns:
+        SparkSession: Sessão Spark configurada para executar as
+        operações de processamento distribuído.
+    """
     spark = (
         SparkSession.builder
         .appName("CriacaoDimSemana")
@@ -23,6 +31,15 @@ def criar_spark():
     return spark
 
 def carregar_infodengue(spark):
+    """
+    Carrega os arquivos Parquet do InfoDengue referentes aos anos
+    disponíveis no diretório de ingestão.
+    Args:
+        spark(SparkSession): Sessão Spark utilizada na leitura.
+
+    Returns:
+        DataFrame: Registros de dados do InfoDengue.
+    """
     infodengue = (
         spark.read
         .option("mergeSchema", "true")
@@ -31,6 +48,14 @@ def carregar_infodengue(spark):
     return infodengue
 
 def identificar_semanas(infodengue):
+    """
+    Recebe os dados brutos do infodengue e identifica todas as
+    semanas presentes nos dados.
+
+    Args:
+        infodengue (DataFrame): conjunto de dados brutos do InfoDengue.
+    Returns
+    """
     epoch_milissegundos = F.expr(
         "try_cast(trim(data_ini_SE) AS BIGINT)"
     )

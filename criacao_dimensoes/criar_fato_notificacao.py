@@ -40,6 +40,14 @@ COLUNAS_COMORBIDADES = [
 
 
 def criar_spark():
+    """
+    Inicializa a sessão Spark com as configurações de execução
+    definidas para o processamento local do projeto.
+
+    Returns:
+        SparkSession: Sessão Spark configurada para executar as
+        operações de processamento distribuído.
+    """
     spark = (
         SparkSession.builder
         .appName("CriacaoFatoNotificacao")
@@ -62,6 +70,16 @@ def criar_spark():
 
 
 def carregar_sinan(spark):
+    """
+    Carrega os arquivos Parquet do SINAN referentes aos anos
+    disponíveis no diretório de ingestão.
+    Args:
+        spark(SparkSession): Sessão Spark utilizada na leitura.
+
+    Returns:
+        DataFrame: Registros epidemiológicos provenientes do Sinan,
+        com os esquemas dos arquivos consolidados.
+    """
     return (
         spark.read
         .option("mergeSchema", "true")
@@ -70,7 +88,15 @@ def carregar_sinan(spark):
 
 
 def carregar_dimensoes(spark):
+    """
+    Carrega as dimensões Tempo, Local, Sintomas, Comorbidades, Perfil_Demografico, Faixa_Etaria
+    Args:
+        spark(SparkSession): Sessão Spark utilizada na leitura.
 
+    Returns:
+        DataFrame: Registros epidemiológicos provenientes do Sinan,
+        com os esquemas dos arquivos consolidados.
+    """
     dim_tempo = (
         spark.read.parquet(f"{CAMINHO_DIMENSOES}/dim_tempo")
         .select("Tempo_ID", "Data_Completa")
@@ -124,6 +150,15 @@ def carregar_dimensoes(spark):
 
 
 def preparar_sinan(sinan):
+    """
+    Pega os dados brutos do SINAN e realiza o tratamento e
+    transformação deles com base nas regras de negócio definidas.
+    Args:
+        sinan (DataFrame): Conjunto de dados sem tratamento do SINAN.
+    Returns:
+        DataFrame: Dados vindos do SINAN que iremos utilizar, tratados
+        para futura integração com outras dimensões.
+    """
 
     sinan = (
         sinan
@@ -351,7 +386,19 @@ def preparar_sinan(sinan):
 
 
 def validar_preparacao(sinan):
-
+    """
+            Recebe os dados do SINAN tratados
+            e realizada uma breve validação dos mesmos:
+            1. Registros preparados.
+            2. Datas nulsa ou inválidas.
+            3. Códigos municipais nulos.
+            4. Faixas etárias nulas.
+            5. Sexos nulos.
+            6. Raças/Cor nulas.
+            7. Escolaridades nulas.
+            Args:
+                 sinan(DataFrame): DataFrame contendo os dados do SINAN apos a preparação.
+            """
     resultado = sinan.agg(
         F.count("*").alias("Total"),
         F.sum(
@@ -389,7 +436,21 @@ def validar_preparacao(sinan):
 
 
 def construir_fato_notificacao(sinan, dimensoes):
+    """
+    Recebe os dados do SINAN tratados e as dimensões e realiza
+    os joins das tabelas separadamente.
 
+    Também já faz uma breve validação dos relacionamentos, mostrando
+    registros que foi encontrada a correspondência e registros que não foi
+    encontrada correspondência alguma, agregados por dimensões.
+
+    Args:
+        sinan (DataFrame): Conjunto de dados do SINAN que já foi tratado.
+        dimensoes (lista de DataFrames): Uma lista contendo todas as dimensões carregadas.
+    Returns:
+        fato (DataFrame): Dataframe contendo o Fato Notificacao após as junções com as dimensões.
+
+    """
     (
         dim_tempo,
         dim_local,
@@ -481,7 +542,11 @@ def construir_fato_notificacao(sinan, dimensoes):
 
 
 def salvar_fato_notificacao(fato):
-
+    """
+    Salva o fato localmente.
+    Args:
+        fato (DataFrame): Tabela Fato_Notificacao.
+    """
     (
         fato
         .write
@@ -492,10 +557,22 @@ def salvar_fato_notificacao(fato):
     print("Fato_Notificacao salva com sucesso")
 
 
-def validar_fato_notificacao(spark, total_preparado):
+def validar_fato_notificacao(fato, total_preparado):
+    """
+        Recebe o fato e valida os dados contidos nele usando vários parâmetros:
+        1. Registros preparados.
+        2. Registros gravados.
+        3. Registros não gravados (1. - 2.)
+        4. Aproveitamento.
+        5. Chaves estrangeiras nulas
+        6. Medidas de notificações inválidas.
+        7. Medidas de confirmação inválidas.
 
-    fato = spark.read.parquet(CAMINHO_SAIDA)
 
+        Args:
+             fato (DataFrame): DataFrame contendo o Fato_Notificacao.
+             total_preparado (Integer): Contagem de número de linhas do Fato.
+        """
     colunas_chaves = [
         "Tempo_ID",
         "Local_ID",
@@ -629,7 +706,7 @@ def main():
         salvar_fato_notificacao(fato)
 
         validar_fato_notificacao(
-            spark,
+            fato,
             total_preparado
         )
 
