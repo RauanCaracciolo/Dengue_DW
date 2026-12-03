@@ -143,7 +143,7 @@ def salvar_parquet(spark, linhas):
 
     logger.info("Municipios gravados: %s", len(linhas))
 
-def main():
+def ingestao_ibge():
     spark = criar_spark()
     sessao = criar_sessao_http()
 
@@ -175,4 +175,4 @@ def main():
         spark.stop()
 
 if __name__ == "__main__":
-    main()
+    ingestao_ibge()

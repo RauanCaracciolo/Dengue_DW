@@ -3,8 +3,8 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql import Window
 
-CAMINHO_SINAN = "../dados_dengue/sinan/ano=*"
-CAMINHO_SAIDA = "../dados_dengue/dw/dimensoes/dim_perfil_demografico"
+CAMINHO_SINAN = "dados_dengue/sinan/ano=*"
+CAMINHO_SAIDA = "dados_dengue/dw/dimensoes/dim_perfil_demografico"
 
 MEMORIA_SPARK = "10g"
 NUCLEOS_SPARK = 6
@@ -228,7 +228,7 @@ def validar_dim_perfil_demografico(dim_perfil):
     print("Validação concluída com sucesso.")
 
 
-def main():
+def criar_dim_perfil_demografico():
     spark = criar_spark()
 
     try:
@@ -244,4 +244,4 @@ def main():
         spark.stop()
 
 if __name__ == "__main__":
-    main()
+    criar_dim_perfil_demografico()

@@ -675,7 +675,7 @@ def calcular_spearman(con):
     return df
 
 
-def main():
+def realizar_consultas():
     preparar_diretorios()
     con = criar_conexao()
 
@@ -694,4 +694,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    realizar_consultas()

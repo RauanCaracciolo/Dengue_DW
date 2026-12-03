@@ -3,9 +3,9 @@ from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.functions import broadcast
 from pyspark.storagelevel import StorageLevel
 
-CAMINHO_SINAN = "../dados_dengue/sinan/ano=*"
-CAMINHO_DIMENSOES = "../dados_dengue/dw/dimensoes"
-CAMINHO_SAIDA = "../dados_dengue/dw/fatos/fato_notificacao"
+CAMINHO_SINAN = "dados_dengue/sinan/ano=*"
+CAMINHO_DIMENSOES = "dados_dengue/dw/dimensoes"
+CAMINHO_SAIDA = "dados_dengue/dw/fatos/fato_notificacao"
 
 MEMORIA_SPARK = "5g"
 NUCLEOS_SPARK = 4
@@ -647,7 +647,7 @@ def validar_fato_notificacao(fato, total_preparado):
     print("Validação concluída com sucesso.")
 
 
-def main():
+def criar_fato_notificacao():
 
     spark = criar_spark()
 
@@ -719,4 +719,4 @@ def main():
         spark.stop()
 
 if __name__ == "__main__":
-    main()
+    criar_fato_notificacao()

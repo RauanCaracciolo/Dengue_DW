@@ -1,7 +1,7 @@
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, IntegerType
 
-CAMINHO_SAIDA = "../dados_dengue/dw/dimensoes/dim_sintomas"
+CAMINHO_SAIDA = "dados_dengue/dw/dimensoes/dim_sintomas"
 
 MEMORIA_SPARK = "10g"
 NUCLEOS_SPARK = 6
@@ -135,7 +135,7 @@ def validar_dim_sintomas(dim_sintomas):
         raise ValueError("Falha na validação da Dim_Sintomas.")
     print("Validação concluída com sucesso.")
 
-def main():
+def criar_dim_sintomas():
     spark = criar_spark()
 
     try:
@@ -148,4 +148,4 @@ def main():
         spark.stop()
 
 if __name__ == "__main__":
-    main()
+    criar_dim_sintomas()

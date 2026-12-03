@@ -98,7 +98,7 @@ def baixar_e_salvar_ano(spark, ano):
         arquivos_remotos = None
         gc.collect()
 
-def main():
+def ingestao_sinan():
     PASTA_DADOS.mkdir(parents=True, exist_ok=True)
 
     logging.basicConfig(
@@ -140,4 +140,4 @@ def main():
         gc.collect()
 
 if __name__ == "__main__":
-    main()
+    ingestao_sinan()

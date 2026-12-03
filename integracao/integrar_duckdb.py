@@ -3,7 +3,7 @@ from pathlib import Path
 import duckdb
 from setuptools import find_namespace_packages
 
-DIRETORIO_DW = Path("../dados_dengue/dw")
+DIRETORIO_DW = Path("dados_dengue/dw")
 ARQUIVOS_DUCKDB = DIRETORIO_DW / "dengue.duckdb"
 DIRETORIO_TEMP = DIRETORIO_DW / "duckdb_temp"
 
@@ -79,7 +79,7 @@ def validar_tabelas(con):
         print(f"Registros:{quantidade:,}")
         print(f"Colunas: {len(colunas)}")
 
-def main():
+def integrar_duckdb():
     con = criar_conexao()
 
     try:
@@ -91,4 +91,4 @@ def main():
         con.close()
 
 if __name__ == "__main__":
-    main()
+    integrar_duckdb()

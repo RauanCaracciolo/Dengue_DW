@@ -3,9 +3,9 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql import Window
 
-CAMINHO_SINAN = "../dados_dengue/sinan/ano=*"
-CAMINHO_IBGE = "../dados_dengue/ibge/municipios"
-CAMINHO_SAIDA = "../dados_dengue/dw/dimensoes/dim_local"
+CAMINHO_SINAN = "dados_dengue/sinan/ano=*"
+CAMINHO_IBGE = "dados_dengue/ibge/municipios"
+CAMINHO_SAIDA = "dados_dengue/dw/dimensoes/dim_local"
 
 MEMORIA_SPARK = "10g"
 NUCLEOS_SPARK = 6
@@ -328,7 +328,7 @@ def validar_dim_local(dim_local):
     return dim_local
 
 
-def main():
+def criar_dim_local():
 
     spark = criar_spark()
 
@@ -356,4 +356,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    criar_dim_local()

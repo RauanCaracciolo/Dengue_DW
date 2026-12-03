@@ -2,8 +2,8 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql import Window
 
-CAMINHO_INFODENGUE = "../dados_dengue/infodengue/municipio=*"
-CAMINHO_SAIDA = "../dados_dengue/dw/dimensoes/dim_semana"
+CAMINHO_INFODENGUE = "dados_dengue/infodengue/municipio=*"
+CAMINHO_SAIDA = "dados_dengue/dw/dimensoes/dim_semana"
 
 MEMORIA_SPARK = "10g"
 NUCLEOS_SPARK = 6
@@ -220,7 +220,7 @@ def validar_dim_semana(spark):
     )
     return dim_semana
 
-def main():
+def criar_dim_semana():
     spark = criar_spark()
 
     spark.conf.set(
@@ -242,4 +242,4 @@ def main():
         spark.stop()
 
 if __name__ == "__main__":
-    main()
+    criar_dim_semana()

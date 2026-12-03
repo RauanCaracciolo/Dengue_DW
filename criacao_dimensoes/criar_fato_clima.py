@@ -10,9 +10,9 @@ MEMORIA_SPARK = "5g"
 NUCLEOS_SPARK = 4
 PARTICOES_SPARK = 12
 
-CAMINHO_INFODENGUE = "../dados_dengue/infodengue/municipio=*"
-CAMINHO_DIMENSOES = "../dados_dengue/dw/dimensoes"
-CAMINHO_FATOS = "../dados_dengue/dw/fatos"
+CAMINHO_INFODENGUE = "dados_dengue/infodengue/municipio=*"
+CAMINHO_DIMENSOES = "dados_dengue/dw/dimensoes"
+CAMINHO_FATOS = "dados_dengue/dw/fatos"
 CAMINHO_TEMP = "/home/rauan/PycharmProjects/Dengue/spark_temp"
 
 CAMINHO_DIM_SEMANA = f"{CAMINHO_DIMENSOES}/dim_semana"
@@ -468,7 +468,7 @@ def gravar_fato_clima(fato_clima, spark):
     print(f"Registros gravados: {registros_gravados:,}")
 
 
-def main():
+def criar_fato_clima():
 
     spark = criar_spark()
 
@@ -505,4 +505,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    criar_fato_clima()

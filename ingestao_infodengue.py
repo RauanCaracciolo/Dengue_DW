@@ -249,7 +249,7 @@ def registrar_falha(municipio, erro):
             f"{municipio['uf']};{type(erro).__name__};{erro}\n"
         )
 
-def main():
+def ingestao_infodengue():
     PASTA_SAIDA.mkdir(parents=True, exist_ok=True)
 
     spark = criar_spark()
@@ -318,4 +318,4 @@ def main():
         spark.stop()
 
 if __name__ == "__main__":
-    main()
+    ingestao_infodengue()
